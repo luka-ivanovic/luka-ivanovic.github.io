@@ -108,25 +108,15 @@ a:hover{ color: var(--bright); }
     background: var(--sky);
 }
 
-.corner{
-    position: absolute;
-    top: 18px;
-    right: var(--edge);
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-/* equal columns keep the gap on the moon's centre line whatever the labels */
 .controls{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 20px;
+    position: absolute;
+    top: 0;
+    right: var(--edge);
+    display: flex;
+    gap: 20px;
 }
-#theme-toggle{ text-align: right; }
-#motion-toggle{ text-align: left; }
 .controls button{
-    padding: 4px 0;
+    padding: 0;
     border: 0;
     background: none;
     font: inherit;
@@ -149,7 +139,10 @@ a:hover{ color: var(--bright); }
 @keyframes twinkle{ 50%{ opacity: .25; } }
 
 .moon{
-    margin: max(16px, calc(9vh - 48px)) 0 0;
+    position: absolute;
+    right: var(--edge);
+    top: 9vh;
+    margin: 0;
     color: var(--moonlight);
     font: 300 13px/14px var(--font);
     text-shadow: 0 0 12px var(--moon-glow);
@@ -292,7 +285,7 @@ a.name:hover{ text-decoration-color: var(--link); }
 @media (max-width: 720px){
     body{ font-size: 14px; }
     main{ display: block; }
-    .moon{ margin-top: 16px; }
+    .moon{ top: 7vh; }
     .intro{ top: 26vh; right: var(--gutter); }
     .pond, .glint, .foam, .sand{ height: 45%; }
     .work li{ grid-template-columns: 1fr; gap: 4px; }
