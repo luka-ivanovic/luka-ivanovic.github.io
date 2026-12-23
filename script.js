@@ -1,8 +1,5 @@
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const year = document.getElementById("year");
-if (year) year.textContent = new Date().getFullYear();
-
 const root = document.documentElement;
 const store = {
     get(k){ try { return localStorage.getItem(k); } catch { return null; } },
@@ -50,6 +47,7 @@ const SAND = ".,'";
 
 (function stars(){
     const sky = document.querySelector(".sky");
+    if (!sky) return;
     const glyphs = ["·", "·", "·", ".", "+"];
     for (let i = 0; i < 46; i++){
         const s = document.createElement("span");
@@ -349,8 +347,8 @@ function Water(area, base, glintLayers, opts){
 const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
 Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]).then(() => {
     const hero = document.querySelector(".hero");
-    const pond = hero.querySelector(".pond");
-    const moon = hero.querySelector(".moon");
+    const pond = document.querySelector(".pond");
+    const moon = document.querySelector(".moon");
     const shore = document.querySelector(".shore");
 
     const beach = document.querySelector(".beach");
@@ -359,6 +357,7 @@ Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]).then(() => {
     function drawStill(){
         try { if (moon) glint.glow = Math.min(1, drawMoon(moon) / 0.6) ** 0.7; } catch {}
         if (beach) drawBeach(beach);
+        if (!hero) return;
         const solid = [...hero.querySelectorAll(".intro h1, .intro p, .intro a, .intro button, .moon")]
             .map(el => el.getBoundingClientRect());
         for (const star of hero.querySelectorAll(".sky span")){
@@ -370,7 +369,7 @@ Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]).then(() => {
     drawStill();
 
     const engines = [
-        [hero, new Water(hero, pond, moon && [...hero.querySelectorAll(".glint")], {
+        hero && [hero, new Water(hero, pond, moon && [...hero.querySelectorAll(".glint")], {
             ramp: " .-~", bias: 0.35, gain: 2, rain: 0.06,
             glint,
             shore: {sand: hero.querySelector(".sand"), foam: hero.querySelector(".foam")},

@@ -226,13 +226,13 @@ main{
 .section.short{ grid-column: auto; }
 
 .section{ padding: 96px 0 0; }
-.section h2{
+.section h2, .rest h2{
     margin: 0 0 28px;
     font-size: 15px;
     font-weight: 400;
     color: var(--bright);
 }
-.section h2::before{ content: "~/"; content: "~/" / ""; color: var(--faint); }
+.section h2::before, .rest h2::before{ content: "~/"; content: "~/" / ""; color: var(--faint); }
 .section p{ max-width: 40rem; margin: 0 0 16px; }
 
 .list{ list-style: none; margin: 0; padding: 0; }
@@ -240,6 +240,7 @@ main{
     display: grid;
     grid-template-columns: 11rem 1fr 12rem;
     gap: 8px 32px;
+    align-items: baseline;
     padding: 18px 0;
     border-top: 1px solid var(--rule);
 }
@@ -254,6 +255,8 @@ a.name{
 }
 a.name:hover{ text-decoration-color: var(--link); }
 .list .meta{ color: var(--muted); font-size: 13px; text-align: right; }
+
+.more{ padding-top: 18px; }
 
 .kv{
     display: grid;
@@ -312,6 +315,11 @@ a.name:hover{ text-decoration-color: var(--link); }
     .kv{ grid-template-columns: 1fr; gap: 0; }
     .kv dd{ margin-bottom: 10px; }
     .row{ grid-template-columns: 1fr; margin-bottom: 10px; }
+}
+
+@media (max-width: 440px){
+    .shore{ height: 222px; }
+    .shore p{ right: 9.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce){
