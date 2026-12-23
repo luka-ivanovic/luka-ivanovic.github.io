@@ -115,6 +115,7 @@ a:hover{ color: var(--bright); }
     display: flex;
     gap: 20px;
 }
+.controls[hidden], .moon:empty{ display: none; }
 .controls button{
     padding: 0;
     border: 0;
@@ -142,12 +143,15 @@ a:hover{ color: var(--bright); }
     position: absolute;
     right: var(--edge);
     top: 9vh;
-    margin: 0;
+    z-index: 2;
+    white-space: pre;
+    user-select: none;
+    border-radius: 50%;
     color: var(--moonlight);
     font: 300 13px/14px var(--font);
     text-shadow: 0 0 12px var(--moon-glow);
 }
-.moon span{ text-shadow: none; }
+.moon span{ text-shadow: none; font-variant-ligatures: none; }
 .moon .s1{ color: var(--moon-1); }
 .moon .s2{ color: var(--moon-2); }
 .moon .s3{ color: var(--moon-3); }
@@ -166,10 +170,11 @@ a:hover{ color: var(--bright); }
     color: var(--bright);
 }
 .intro p{ margin: 0; }
+.intro h1, .intro p{ width: fit-content; }
 .intro .lede{ margin: 18px 0 22px; }
 
 nav{ display: flex; flex-wrap: wrap; gap: 8px 22px; }
-nav a::before{ content: "~/"; color: var(--faint); transition: color .2s; }
+nav a::before{ content: "~/"; content: "~/" / ""; color: var(--faint); transition: color .2s; }
 nav a:hover::before{ color: var(--muted); }
 
 pre.water{
@@ -227,19 +232,19 @@ main{
     font-weight: 400;
     color: var(--bright);
 }
-.section h2::before{ content: "~/"; color: var(--faint); }
+.section h2::before{ content: "~/"; content: "~/" / ""; color: var(--faint); }
 .section p{ max-width: 40rem; margin: 0 0 16px; }
 
-.work{ list-style: none; margin: 0; padding: 0; }
-.work li{
+.list{ list-style: none; margin: 0; padding: 0; }
+.list li{
     display: grid;
     grid-template-columns: 11rem 1fr 12rem;
     gap: 8px 32px;
     padding: 18px 0;
     border-top: 1px solid var(--rule);
 }
-.work li:last-child{ border-bottom: 1px solid var(--rule); }
-.work .name{ color: var(--bright); }
+.list li:last-child{ border-bottom: 1px solid var(--rule); }
+.list .name{ color: var(--bright); }
 a.name{
     color: var(--link);
     text-decoration: underline;
@@ -248,7 +253,7 @@ a.name{
     text-decoration-thickness: 1px;
 }
 a.name:hover{ text-decoration-color: var(--link); }
-.work .meta{ color: var(--muted); font-size: 13px; text-align: right; }
+.list .meta{ color: var(--muted); font-size: 13px; text-align: right; }
 
 .kv{
     display: grid;
@@ -260,7 +265,18 @@ a.name:hover{ text-decoration-color: var(--link); }
 .kv dt{ color: var(--muted); }
 .kv dd{ margin: 0; }
 
-.links{ display: flex; gap: 24px; margin-bottom: 32px; }
+.links{ display: flex; gap: 24px; }
+
+.row{
+    display: grid;
+    grid-template-columns: 4.5rem auto;
+    column-gap: 24px;
+    width: fit-content;
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+.row span + span{ color: var(--text); transition: color .2s; }
+.row:hover span + span{ color: var(--bright); }
 
 .shore{
     position: relative;
@@ -282,16 +298,20 @@ a.name:hover{ text-decoration-color: var(--link); }
     font-size: 13px;
 }
 
+@media (max-width: 960px){
+    main{ display: block; }
+}
+
 @media (max-width: 720px){
     body{ font-size: 14px; }
-    main{ display: block; }
     .moon{ top: 7vh; }
     .intro{ top: 26vh; right: var(--gutter); }
     .pond, .glint, .foam, .sand{ height: 45%; }
-    .work li{ grid-template-columns: 1fr; gap: 4px; }
-    .work .meta{ text-align: left; }
+    .list li{ grid-template-columns: 1fr; gap: 4px; }
+    .list .meta{ text-align: left; }
     .kv{ grid-template-columns: 1fr; gap: 0; }
     .kv dd{ margin-bottom: 10px; }
+    .row{ grid-template-columns: 1fr; margin-bottom: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce){

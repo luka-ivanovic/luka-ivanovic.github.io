@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>404 – Luka Ivanovic</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0a0f14">
+    <link rel="preload" href="/fonts/JetBrainsMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <style>
+        main{ display: block; max-width: none; padding: 0; }
+        .intro{ right: var(--edge); max-width: none; }
+        .intro > div{ display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; }
+        .controls{ position: static; }
+    </style>
+    <script>
+        (function(){
+            var q = new URLSearchParams(location.search).get("theme"), saved;
+            try { saved = localStorage.getItem("theme"); } catch (e) {}
+            var light = q ? q === "light" : saved === "light";
+            document.documentElement.dataset.theme = light ? "light" : "dark";
+        })();
+    </script>
+    <script src="/script.js" defer></script>
+</head>
+
+<body>
+
+<main class="hero">
+    <div class="sky" aria-hidden="true"></div>
+
+    <div class="intro">
+        <h1>404</h1>
+        <p class="muted">nothing washed up here</p>
+        <div>
+            <nav aria-label="Main">
+                <a href="/">home</a>
+            </nav>
+            <div class="controls" hidden>
+                <button type="button" id="theme-toggle">light</button>
+                <button type="button" id="motion-toggle">pause</button>
+            </div>
+        </div>
+    </div>
+
+    <pre class="water pond" aria-hidden="true"></pre>
+    <pre class="water sand" aria-hidden="true"></pre>
+    <pre class="water foam" aria-hidden="true"></pre>
+</main>
+
+</body>
+</html>

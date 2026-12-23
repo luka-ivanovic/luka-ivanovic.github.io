@@ -1,6 +1,7 @@
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
 
 const root = document.documentElement;
 const store = {
@@ -41,6 +42,7 @@ let paused = store.get("motion") ? store.get("motion") === "off" : reducedMotion
         show();
     });
     show();
+    document.querySelector(".controls").hidden = false;
 })();
 
 const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -61,33 +63,54 @@ const SAND = ".,'";
 })();
 
 function cellSize(el){
-    const cs = getComputedStyle(el);
-    const ctx = document.createElement("canvas").getContext("2d");
-    ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-    return {cw: ctx.measureText("MMMMMMMMMM").width / 10, lh: parseFloat(cs.lineHeight)};
+    const cs = getComputedStyle(el), em = parseFloat(cs.fontSize) || 13;
+    let cw = 0;
+    // privacy tools can block or blank canvas; a zero width here would loop forever
+    try {
+        const ctx = document.createElement("canvas").getContext("2d");
+        ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+        cw = ctx.measureText("MMMMMMMMMM").width / 10;
+    } catch {}
+    if (!(cw > 0.3 * em && cw < 1.2 * em)) cw = 0.6 * em;
+    return {cw, lh: parseFloat(cs.lineHeight) || 1.1 * em};
 }
 
-function drawMoon(el){
+// Meeus, Astronomical Algorithms, ch. 48: elongation in degrees (0 new, 90 first quarter, 180 full)
+function moonPhase(date){
+    const sin = a => Math.sin(a * Math.PI / 180);
+    const d = (+date || Date.UTC(2026, 11, 29, 12)) / 864e5 - 10957.5;
+    const D = 297.85 + 12.19074912 * d, M = 357.529 + 0.98560028 * d, N = 134.963 + 13.06499295 * d;
+    const angle = (D + 6.289 * sin(N) - 2.1 * sin(M) + 1.274 * sin(2 * D - N)
+        + 0.658 * sin(2 * D) + 0.214 * sin(2 * N) + 0.11 * sin(D)) % 360;
+    return {angle, lit: (1 - Math.cos(angle * Math.PI / 180)) / 2};
+}
+
+function drawMoon(el, date = new Date()){
     const ramp = ".-=";
     const {cw, lh} = cellSize(el);
     const rows = 9, cols = Math.round(rows * lh / cw);
-    const light = [-0.5, -0.25, 0.83];
-    const sun = [-0.95, -0.1, 0.28];
+    const {angle, lit} = moonPhase(date);
+    const s = Math.sin(angle * Math.PI / 180), k = Math.cos(angle * Math.PI / 180), w = Math.abs(s);
+    const beam = [s, -0.78 * w * lit, 1.32 - k], len = Math.hypot(...beam);
+    const light = beam.map(v => v / len);
     const maria = [[-0.3, -0.35, 0.3], [0.2, -0.15, 0.25], [-0.5, 0.15, 0.3], [-0.05, 0.45, 0.2]];
     let html = "";
     for (let r = 0; r < rows; r++){
+        const y = (r + 0.5) / rows * 2 - 1;
+        // measured in whole cells, so a thin crescent keeps a clean edge
+        const half = 1 - 2 * Math.ceil((1 - Math.sqrt(1 - y * y)) * cols / 2 - 0.5) / cols;
         for (let c = 0; c < cols; c++){
-            const x = (c + 0.5) / cols * 2 - 1, y = (r + 0.5) / rows * 2 - 1, d2 = x * x + y * y;
+            const x = (c + 0.5) / cols * 2 - 1, d2 = x * x + y * y;
             if (d2 > 1){ html += " "; continue; }
             const z = Math.sqrt(1 - d2);
             let dark = 0;
             for (const [mx, my, mr] of maria) dark = Math.max(dark, 1 - Math.hypot(x - mx, y - my) / mr);
             const surface = 1 - 0.6 * Math.max(0, dark);
-            const depth = -(x * sun[0] + y * sun[1] + z * sun[2]) / 0.6;
+            const depth = (k + 0.2 * w * lit * y - Math.sign(s) * x / half) / (0.84 * w ** 3);
             const step = depth <= 0 ? 0 : Math.min(3, Math.ceil(depth * 3));
             if (step === 0){
-                const lit = Math.max(0, x * light[0] + y * light[1] + z * light[2]);
-                html += ramp[Math.min(ramp.length - 1, Math.floor((lit * surface) ** 1.5 * ramp.length))];
+                const lum = Math.max(0, x * light[0] + y * light[1] + z * light[2]) + 0.15 * (1 - w) ** 2;
+                html += ramp[Math.min(ramp.length - 1, Math.floor((lum * surface) ** 1.5 * ramp.length))];
             } else {
                 html += `<span class="s${step}">${ramp[Math.min(ramp.length - 1, Math.floor(surface ** 1.5 * ramp.length))]}</span>`;
             }
@@ -95,6 +118,7 @@ function drawMoon(el){
         html += "\n";
     }
     el.innerHTML = html;
+    return lit;
 }
 
 function drawBeach(el){
@@ -123,7 +147,7 @@ function Water(area, base, glintLayers, opts){
 
     function size(){
         const {cw, lh} = cellSize(base);
-        Object.assign(st, {cw, lh});
+        Object.assign(st, {cw, lh, w: base.clientWidth, h: base.clientHeight});
         st.cols = Math.max(4, Math.floor(base.clientWidth / cw));
         st.rows = Math.max(3, Math.floor(base.clientHeight / lh));
         st.sx = Math.ceil(st.cols / 2) + 2;
@@ -153,6 +177,7 @@ function Water(area, base, glintLayers, opts){
     }
 
     function drop(px, py, R, amp){
+        if (paused) return;
         const {sx, sy, cur, z, Hc, P} = st;
         const yi = Math.min(sy - 1, Math.max(0, Math.round(py)));
         const rx = Math.max(0.6, R * Hc / z[yi]), ry = Math.max(0.5, R * P / (z[yi] * z[yi]));
@@ -279,7 +304,7 @@ function Water(area, base, glintLayers, opts){
                 if (glintRow){
                     const e = Math.hypot((x - gx * cols) / grx, (y - gcy) / gry);
                     if (e < 1){
-                        const I = 1.2 * (1 - e) + 0.35 * (v + 0.5 * Math.sin(x * 1.7 + t * 2.2 + y * 1.3));
+                        const I = g.glow * (1.2 * (1 - e) + 0.35 * (v + 0.5 * Math.sin(x * 1.7 + t * 2.2 + y * 1.3)));
                         const lvl = I < 0.3 ? 0 : I < 0.65 ? 1 : I < 1 ? 2 : 3;
                         if (lvl){
                             (lvl === 1 ? bG1 : lvl === 2 ? bG2 : bG3)[x] = RAMP[Math.min(n - 1, Math.max(2, k + 1))];
@@ -309,44 +334,69 @@ function Water(area, base, glintLayers, opts){
         step();
         render();
     };
-    this.resize = () => { size(); render(); };
+    this.resize = () => {
+        // phones fire resize whenever the address bar moves; only redraw on a real change
+        const {cw, lh} = cellSize(base);
+        if (cw === st.cw && lh === st.lh && base.clientWidth === st.w && base.clientHeight === st.h) return;
+        size();
+        render();
+    };
     size();
     render();
 }
 
-document.fonts.ready.then(() => {
+// don't let a stalled font download hold back the scene
+const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]).then(() => {
     const hero = document.querySelector(".hero");
     const pond = hero.querySelector(".pond");
     const moon = hero.querySelector(".moon");
     const shore = document.querySelector(".shore");
 
-    drawMoon(moon);
-
     const beach = document.querySelector(".beach");
-    drawBeach(beach);
+    const glint = moon && {w: 0.08, glow: 1};
+
+    function drawStill(){
+        try { if (moon) glint.glow = Math.min(1, drawMoon(moon) / 0.6) ** 0.7; } catch {}
+        if (beach) drawBeach(beach);
+        const solid = [...hero.querySelectorAll(".intro h1, .intro p, .intro a, .intro button, .moon")]
+            .map(el => el.getBoundingClientRect());
+        for (const star of hero.querySelectorAll(".sky span")){
+            const a = star.getBoundingClientRect();
+            const hit = solid.some(b => a.right > b.left - 6 && a.left < b.right + 6 && a.bottom > b.top && a.top < b.bottom);
+            star.style.visibility = hit ? "hidden" : "";
+        }
+    }
+    drawStill();
 
     const engines = [
-        [hero, new Water(hero, pond, [...hero.querySelectorAll(".glint")], {
+        [hero, new Water(hero, pond, moon && [...hero.querySelectorAll(".glint")], {
             ramp: " .-~", bias: 0.35, gain: 2, rain: 0.06,
-            glint: {w: 0.08},
+            glint,
             shore: {sand: hero.querySelector(".sand"), foam: hero.querySelector(".foam")},
-            glintAt(){
+            glintAt: moon && function(){
                 const m = moon.getBoundingClientRect(), p = pond.getBoundingClientRect();
                 return (m.left + m.width / 2 - p.left) / p.width;
             },
         })],
-        [shore, new Water(shore, shore.querySelector(".pool"), null, {
+        shore && [shore, new Water(shore, shore.querySelector(".pool"), null, {
             ramp: " .-~", bias: 0.35, gain: 2, rain: 0.03,
         })],
-    ].map(([el, w]) => {
-        new IntersectionObserver(([en]) => w.visible = en.isIntersecting).observe(el);
+    ].filter(Boolean).map(([el, w]) => {
+        new IntersectionObserver(es => w.visible = es[es.length - 1].isIntersecting).observe(el);
         return w;
     });
+
+    function redraw(){
+        drawStill();
+        engines.forEach(w => w.resize());
+    }
+    fontsReady.then(redraw);
 
     let resizeTimer;
     addEventListener("resize", () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => { drawMoon(moon); drawBeach(beach); engines.forEach(w => w.resize()); }, 120);
+        resizeTimer = setTimeout(redraw, 120);
     });
 
     let lastY = scrollY;
@@ -357,17 +407,20 @@ document.fonts.ready.then(() => {
     }, {passive: true});
 
     addEventListener("keydown", e => {
-        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
         engines.forEach(w => w.visible && w.pebble());
     });
 
-    let lastT = 0;
+    let lastT = 0, gap = 33;
     (function loop(now){
         requestAnimationFrame(loop);
-        if (paused || now - lastT < 33) return;
+        if (paused || now - lastT < gap) return;
         const dt = Math.min(0.1, (now - lastT) / 1000);
         lastT = now;
+        const began = performance.now();
         engines.forEach(w => w.visible && w.tick(dt));
+        // slow device or huge window: fewer frames instead of a sluggish page
+        gap = Math.min(250, Math.max(33, 3 * (performance.now() - began)));
     })(0);
 });
 
